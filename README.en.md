@@ -4,27 +4,28 @@
 
 Search, read, and back up local **Codex** and **Claude Code** conversations. To read old chats elsewhere, bring the ChatDesk build for that system and a backup ZIP. No restore or client sign-in is required.
 
-**v2.0.0 is in development.** The .NET 10 and Avalonia desktop app targets Windows x64, Linux x64, and macOS on Apple silicon and Intel. Windows has been tested locally. Linux and macOS builds still need native runtime testing. The published v1.0.0 release remains Windows-only.
+## Download v2.0.0
 
-![ChatDesk showing a conversation list filtered by source and a message reader](docs/preview.png)
+[Release notes](https://github.com/pinzi/ChatDesk/releases/tag/v2.0.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/SHA256SUMS.txt)
 
-*The screenshot shows v1 with fictional conversations. The v2 interface remains in Simplified Chinese. This guide includes the Chinese button labels.*
+Choose the file for your operating system and processor. All four builds include the .NET runtime. No SDK is required. The desktop UI is in Simplified Chinese; this guide includes the Chinese button labels.
+
+| Platform | Download | Launch |
+| --- | --- | --- |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk.exe) | Double-click the executable |
+| Linux x64 | [ChatDesk-2.0.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-linux-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Apple silicon | [ChatDesk-2.0.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-arm64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Intel | [ChatDesk-2.0.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+
+The Windows build has been tested locally. The Linux and macOS builds were cross-compiled and checked for the correct CPU architecture, but have not yet been run on those systems. Linux needs a graphical desktop, native graphics dependencies and a font with Chinese glyphs. The Windows executable is unsigned. The macOS downloads contain standalone executables, not notarized `.app` bundles.
+
+**Upgrading from v1:** Open existing ZIPs directly without converting or restoring them. New backups default to `~/ChatDesk/backups`. You can choose another directory in New backup (新建备份). Existing files are not moved.
+
+![ChatDesk v2.0.0 with search and filters on the left and a conversation on the right](docs/preview.png)
+
+*The screenshot uses fictional conversations and projects.*
 
 ## Quick start
-
-**Run from source:** Install an SDK that supports .NET 10. Run this command from the project root. The first build restores NuGet packages. The app runs offline.
-
-```sh
-dotnet run --project ChatDesk.csproj -c Release
-```
-
-**Publish a self-contained executable:** Set both occurrences of `win-x64` to the desired runtime identifier: `win-x64`, `linux-x64`, `osx-arm64`, or `osx-x64`. The output includes the .NET runtime.
-
-```sh
-dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
-```
-
-On Windows, launch `ChatDesk.exe`. On Linux and macOS, run `chmod +x ChatDesk` then `./ChatDesk` from the output directory. Linux requires a graphical desktop, native graphics dependencies and a font with Chinese glyphs. The macOS output is a standalone executable, not a notarized app bundle.
 
 - **Search local conversations:** ChatDesk reads both sources at startup. Choose All (全部), Codex, or Claude Code. Search by title, project path, session ID, or message text.
 - **Read a backup:** Select Open backup (打开备份) and choose a ZIP created by ChatDesk or the legacy ClaudeBackup tool. After verification, ChatDesk reads the archive directly without writing to the clients’ directories.
@@ -76,6 +77,18 @@ Open a ZIP to read it. To write records back into client directories:
 Client login files, API key configuration files, SQLite databases, and project source directories are excluded. If conversations are missing, check the directory overrides and restart ChatDesk.
 
 ## Development and feedback
+
+**Run from source:** Install an SDK that supports .NET 10. Run this command from the project root. The first build restores NuGet packages. The app runs offline.
+
+```sh
+dotnet run --project ChatDesk.csproj -c Release
+```
+
+**Publish a self-contained executable:** Set both occurrences of `win-x64` to the desired runtime identifier: `win-x64`, `linux-x64`, `osx-arm64`, or `osx-x64`. The output includes the .NET runtime.
+
+```sh
+dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
+```
 
 | File | Responsibility |
 | --- | --- |

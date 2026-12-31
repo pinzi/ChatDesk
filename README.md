@@ -4,27 +4,28 @@
 
 集中搜索、阅读和备份 **Codex** 与 **Claude Code** 的本地对话。换电脑后，只需目标系统对应的 ChatDesk 和备份 ZIP 就能查阅旧记录，无需先恢复或登录原客户端。
 
-**v2.0.0 开发版**使用 .NET 10 和 Avalonia，目标平台为 Windows x64、Linux x64、macOS Apple 芯片和 Intel。Windows 版已进行本机测试，Linux 和 macOS 版尚待实机验证。已发布的 v1.0.0 仍仅支持 Windows。
+## 下载 v2.0.0
 
-![ChatDesk 主界面：左侧按来源筛选会话，右侧阅读消息](docs/preview.png)
+[发布说明](https://github.com/pinzi/ChatDesk/releases/tag/v2.0.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/SHA256SUMS.txt)
 
-*图为 v1 界面，使用模拟数据。v2 延续简体中文界面，文档提供中英文两版。*
+选择与操作系统和处理器匹配的文件。四个版本均内置 .NET 运行时，无需另装 SDK。应用界面为简体中文。
+
+| 平台 | 下载 | 启动方式 |
+| --- | --- | --- |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk.exe) | 双击运行 |
+| Linux x64 | [ChatDesk-2.0.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-linux-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Apple 芯片 | [ChatDesk-2.0.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-arm64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Intel | [ChatDesk-2.0.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+
+Windows 版已在本机运行测试。Linux 和 macOS 版已交叉编译并核对处理器架构，尚未在对应系统上实机验证。Linux 需要桌面环境、图形依赖和中文字体。Windows 程序未签名，macOS 版本是独立可执行文件，不是已公证的 `.app`。
+
+**从 v1 升级：** 原有 ZIP 可直接打开，不必重新备份或先恢复。新备份默认写入 `~/ChatDesk/backups`，也可在「新建备份」中选择目录。旧文件不会自动移动。
+
+![ChatDesk v2.0.0 主界面：左侧筛选和搜索会话，右侧阅读消息](docs/preview.png)
+
+*截图中的对话和项目均为虚构示例。*
 
 ## 快速开始
-
-**从源码运行：** 安装支持 .NET 10 的 SDK，在项目根目录执行。首次构建需还原 NuGet 依赖。使用时无需在线服务。
-
-```sh
-dotnet run --project ChatDesk.csproj -c Release
-```
-
-**构建独立程序：** 将命令中的两处 `win-x64` 换成目标标识：`win-x64`、`linux-x64`、`osx-arm64` 或 `osx-x64`。输出包含 .NET 运行时，不需要另装 SDK。
-
-```sh
-dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
-```
-
-Windows 运行 `ChatDesk.exe`。Linux 和 macOS 在输出目录执行 `chmod +x ChatDesk` 和 `./ChatDesk`。Linux 需要桌面环境、图形依赖及中文字体。macOS 输出为命令行启动的可执行文件，不是已公证的应用包。
 
 - **查找本机对话**：启动后自动读取两个来源。选择「全部」「Codex」或「Claude Code」，输入标题、项目路径、会话 ID 或消息关键词。
 - **查看旧备份**：点击「打开备份」，选择 ChatDesk 或旧版 ClaudeBackup 生成的 ZIP。校验通过后直接预览，不向客户端目录写入文件。
@@ -76,6 +77,18 @@ Windows 运行 `ChatDesk.exe`。Linux 和 macOS 在输出目录执行 `chmod +x 
 不打包客户端登录配置、API 密钥配置文件、SQLite 数据库或项目源码目录。若找不到记录，请检查环境变量是否指向实际数据目录，重启程序后重新读取。
 
 ## 开发与反馈
+
+**从源码运行：** 安装支持 .NET 10 的 SDK，在项目根目录执行。首次构建需还原 NuGet 依赖。使用时无需在线服务。
+
+```sh
+dotnet run --project ChatDesk.csproj -c Release
+```
+
+**构建独立程序：** 将命令中的两处 `win-x64` 换成目标标识：`win-x64`、`linux-x64`、`osx-arm64` 或 `osx-x64`。输出包含 .NET 运行时，不需要另装 SDK。
+
+```sh
+dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
+```
 
 | 文件 | 用途 |
 | --- | --- |
