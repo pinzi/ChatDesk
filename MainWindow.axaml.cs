@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer debounce = new() { Interval = TimeSpan.FromMilliseconds(180) };
     List<Conversation> records = [];
     List<Message> hits = [];
+    SessionLauncher session;
     string archive;
     string source = "";
     string backupDirectory = ClaudeBackup.Output;
@@ -24,6 +25,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ResumeButton.IsVisible = OperatingSystem.IsWindows();
         if (OperatingSystem.IsMacOS()) Shortcuts.Text = "⌘ + F  搜索       F3  下一条       F5  刷新";
         Opened += async delegate { await Refresh(null); };
         Closing += (_, args) => {
@@ -63,6 +65,7 @@ public partial class MainWindow : Window
         busy = value;
         Actions.IsEnabled = !busy;
         RestoreButton.IsEnabled = archive != null;
+        UpdateResumeControls();
         Progress.IsVisible = Progress.IsIndeterminate = busy;
         if (text != null) Status.Text = text;
     }
@@ -154,6 +157,7 @@ public partial class MainWindow : Window
     void Display()
     {
         var chat = Chats.SelectedItem as Conversation;
+        UpdateResumeControls();
         Heading.Text = chat?.Title ?? (records.Count == 0 ? "暂无对话" : "未找到匹配的对话");
         ToolTip.SetTip(Heading, chat?.Title);
         Details.Text = chat == null ? "可切换来源、清空搜索或打开备份。" : chat.Source + "   /   " + chat.Project;
@@ -191,6 +195,56 @@ public partial class MainWindow : Window
             text.SelectionStart = start;
             text.SelectionEnd = start + word.Length;
         }, DispatcherPriority.Loaded);
+    }
+
+    void UpdateResumeControls()
+    {
+        var chat = Chats.SelectedItem as Conversation;
+        session = chat != null && Guid.TryParseExact(chat.Id, "D", out var id)
+            ? new SessionLauncher(chat.IsClaude, id) : null;
+        CommandBar.IsVisible = session != null;
+        ResumeCommand.Text = session?.Command;
+        CopyCommandButton.IsEnabled = !busy && session != null;
+        string reason = archive != null ? "备份仅供预览。请先恢复，再从本机记录进入对话。"
+            : chat == null ? "请先选择一条本机对话。"
+            : session == null ? "无法识别此对话的会话 ID。"
+            : null;
+        ResumeButton.IsEnabled = !busy && reason == null;
+        ToolTip.SetTip(ResumeButton, reason ?? $"在新的 CMD 窗口中使用 {chat.Source} 继续此对话");
+    }
+
+    async void CopyResumeCommand(object sender, RoutedEventArgs args)
+    {
+        if (busy || session == null || Clipboard == null) return;
+        try
+        {
+            await Clipboard.SetTextAsync(session.Command);
+            Status.Text = archive == null ? "已复制恢复命令，请在对应的项目目录中运行。"
+                : "已复制恢复命令。请先恢复备份，再在对应的项目目录中运行。";
+        }
+        catch (Exception error) { await ReportError(error); }
+    }
+
+    async void ResumeConversation(object sender, RoutedEventArgs args)
+    {
+        if (!OperatingSystem.IsWindows() || busy || archive != null ||
+            Chats.SelectedItem is not Conversation chat || session is not { } selectedSession) return;
+        try
+        {
+            var project = chat.Project;
+            if (!SessionLauncher.IsLocalDirectory(project))
+            {
+                var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                {
+                    Title = "原项目目录不可用，请选择此对话对应的本机项目目录"
+                });
+                if (folders.Count == 0) return;
+                project = folders[0].TryGetLocalPath();
+            }
+            selectedSession.Open(project);
+            Status.Text = $"已打开新的 CMD 窗口，请在 {chat.Source} 中继续对话。";
+        }
+        catch (Exception error) { await ReportError(error); }
     }
 
     async void CopyConversation(object sender, RoutedEventArgs args)

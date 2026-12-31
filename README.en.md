@@ -4,24 +4,25 @@
 
 Search, read, and back up local **Codex** and **Claude Code** conversations. To read old chats elsewhere, bring the ChatDesk build for that system and a backup ZIP. No restore or client sign-in is required.
 
-## Download v2.0.0
+## Download v2.1.0
 
-[Release notes](https://github.com/pinzi/ChatDesk/releases/tag/v2.0.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/SHA256SUMS.txt)
+[Release notes](https://github.com/pinzi/ChatDesk/releases/tag/v2.1.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/SHA256SUMS.txt)
 
 Choose the file for your operating system and processor. All four builds include the .NET runtime. No SDK is required. The desktop UI is in Simplified Chinese; this guide includes the Chinese button labels.
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk.exe) | Double-click the executable |
-| Linux x64 | [ChatDesk-2.0.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-linux-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
-| macOS · Apple silicon | [ChatDesk-2.0.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-arm64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
-| macOS · Intel | [ChatDesk-2.0.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk.exe) | Double-click the executable |
+| Windows x64 · portable | [ChatDesk-2.1.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-win-x64.zip) | Extract and run `ChatDesk.exe` (includes a Chinese guide) |
+| Linux x64 | [ChatDesk-2.1.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-linux-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Apple silicon | [ChatDesk-2.1.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-arm64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Intel | [ChatDesk-2.1.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
 
 The Windows build has been tested locally. The Linux and macOS builds were cross-compiled and checked for the correct CPU architecture, but have not yet been run on those systems. Linux needs a graphical desktop, native graphics dependencies and a font with Chinese glyphs. The Windows executable is unsigned. The macOS downloads contain standalone executables, not notarized `.app` bundles.
 
 **Upgrading from v1:** Open existing ZIPs directly without converting or restoring them. New backups default to `~/ChatDesk/backups`. You can choose another directory in New backup (新建备份). Existing files are not moved.
 
-![ChatDesk v2.0.0 with search and filters on the left and a conversation on the right](docs/preview.png)
+![ChatDesk v2.1.0 with search and filters on the left and a conversation on the right](docs/preview.png)
 
 *The screenshot uses fictional conversations and projects.*
 
@@ -30,6 +31,8 @@ The Windows build has been tested locally. The Linux and macOS builds were cross
 - **Search local conversations:** ChatDesk reads both sources at startup. Choose All (全部), Codex, or Claude Code. Search by title, project path, session ID, or message text.
 - **Read a backup:** Select Open backup (打开备份) and choose a ZIP created by ChatDesk or the legacy ClaudeBackup tool. After verification, ChatDesk reads the archive directly without writing to the clients’ directories.
 - **Return to local data:** Select Local records (本机记录). Select text to copy an excerpt, or use Copy conversation (复制对话) to copy the visible conversation text.
+- **Copy the resume command:** Select a conversation with a valid session ID, click 复制命令, then paste the command into a terminal in the project folder. You can also copy from a ZIP preview, but restore the session locally before running the command.
+- **Resume a conversation (Windows):** Select a local conversation and click 进入对话 at the top right. ChatDesk opens a new CMD window in the original project folder and launches Codex or Claude Code with the selected session ID. Install the corresponding CLI on your `PATH` first. If the folder is unavailable, choose its new location. Restore ZIP records locally before resuming them.
 
 | Shortcut | Action |
 | --- | --- |
@@ -94,6 +97,7 @@ dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:Pu
 | --- | --- |
 | [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | Desktop UI, search controls, backup and restore dialogs |
 | [Conversations.cs](Conversations.cs) | Local and ZIP readers, conversation parsers |
+| [SessionLauncher.cs](SessionLauncher.cs) | Resume command formatting and Windows CMD launch |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | File selection, archiving, verification, and restore |
 | [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK project and cross-platform entry point |
 

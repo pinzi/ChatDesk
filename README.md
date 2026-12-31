@@ -1,27 +1,28 @@
-# ChatDesk · 对话档案
+# ChatDesk · AI对话档案
 
 **简体中文** · [English](README.en.md)
 
 集中搜索、阅读和备份 **Codex** 与 **Claude Code** 的本地对话。换电脑后，只需目标系统对应的 ChatDesk 和备份 ZIP 就能查阅旧记录，无需先恢复或登录原客户端。
 
-## 下载 v2.0.0
+## 下载 v2.1.0
 
-[发布说明](https://github.com/pinzi/ChatDesk/releases/tag/v2.0.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/SHA256SUMS.txt)
+[发布说明](https://github.com/pinzi/ChatDesk/releases/tag/v2.1.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/SHA256SUMS.txt)
 
 选择与操作系统和处理器匹配的文件。四个版本均内置 .NET 运行时，无需另装 SDK。应用界面为简体中文。
 
 | 平台 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk.exe) | 双击运行 |
-| Linux x64 | [ChatDesk-2.0.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-linux-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
-| macOS · Apple 芯片 | [ChatDesk-2.0.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-arm64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
-| macOS · Intel | [ChatDesk-2.0.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.0.0/ChatDesk-2.0.0-osx-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk.exe) | 双击运行 |
+| Windows x64 · 便携包 | [ChatDesk-2.1.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-win-x64.zip) | 解压后双击 `ChatDesk.exe`，内含中文使用说明 |
+| Linux x64 | [ChatDesk-2.1.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-linux-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Apple 芯片 | [ChatDesk-2.1.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-arm64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Intel | [ChatDesk-2.1.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
 
 Windows 版已在本机运行测试。Linux 和 macOS 版已交叉编译并核对处理器架构，尚未在对应系统上实机验证。Linux 需要桌面环境、图形依赖和中文字体。Windows 程序未签名，macOS 版本是独立可执行文件，不是已公证的 `.app`。
 
 **从 v1 升级：** 原有 ZIP 可直接打开，不必重新备份或先恢复。新备份默认写入 `~/ChatDesk/backups`，也可在「新建备份」中选择目录。旧文件不会自动移动。
 
-![ChatDesk v2.0.0 主界面：左侧筛选和搜索会话，右侧阅读消息](docs/preview.png)
+![ChatDesk v2.1.0 主界面：左侧筛选和搜索会话，右侧阅读消息](docs/preview.png)
 
 *截图中的对话和项目均为虚构示例。*
 
@@ -30,6 +31,8 @@ Windows 版已在本机运行测试。Linux 和 macOS 版已交叉编译并核�
 - **查找本机对话**：启动后自动读取两个来源。选择「全部」「Codex」或「Claude Code」，输入标题、项目路径、会话 ID 或消息关键词。
 - **查看旧备份**：点击「打开备份」，选择 ChatDesk 或旧版 ClaudeBackup 生成的 ZIP。校验通过后直接预览，不向客户端目录写入文件。
 - **回到当前记录**：点击「本机记录」。可以选中部分文字复制，也可以用「复制对话」复制整段可读消息。
+- **复制恢复命令**：选中有效会话后，点击「复制命令」，在对应项目目录的终端中粘贴运行。ZIP 预览也可复制命令，但运行前需先将会话恢复到本机。
+- **进入对话（Windows）**：在「本机记录」选中对话，点击右上角「进入对话」。ChatDesk 会在原项目目录打开新的 CMD 窗口，按会话 ID 启动 Codex 或 Claude Code。请先安装对应客户端并加入 `PATH`。原目录不可用时可重新选择；ZIP 中的对话需先恢复到本机。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -94,6 +97,7 @@ dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:Pu
 | --- | --- |
 | [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | 桌面界面、搜索交互、备份与恢复对话框 |
 | [Conversations.cs](Conversations.cs) | 读取本机会话与 ZIP，解析两种消息格式 |
+| [SessionLauncher.cs](SessionLauncher.cs) | 生成恢复命令，在 Windows 上启动 CMD 续聊 |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | 文件筛选、归档、校验与恢复 |
 | [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK 项目和跨平台应用入口 |
 
