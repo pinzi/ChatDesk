@@ -5,8 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Web.Script.Serialization;
-using Fields = System.Collections.Generic.Dictionary<string, object>;
+using System.Text.Json;
 
 public partial class ClaudeBackup
 {
@@ -21,6 +20,7 @@ public partial class ClaudeBackup
     public class Conversation
     {
         public string Source { get; set; }
+        public bool IsClaude => Source == "Claude Code";
         public string Title { get; set; }
         public string Project { get; set; }
         public string Id { get; set; }
@@ -40,23 +40,24 @@ public partial class ClaudeBackup
         return value != null && value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    static object Field(Fields data, string name)
+    static JsonElement Field(JsonElement data, string name)
     {
-        object value;
-        return data != null && data.TryGetValue(name, out value) ? value : null;
+        return data.ValueKind == JsonValueKind.Object && data.TryGetProperty(name, out var value) ? value : default;
     }
 
-    static string Str(Fields data, string name)
+    static string Str(JsonElement data, string name)
     {
-        return Field(data, name) as string ?? "";
+        var value = Field(data, name);
+        return value.ValueKind == JsonValueKind.String ? value.GetString() : "";
     }
 
-    static string Content(Fields data)
+    static string Content(JsonElement data)
     {
-        object content = Field(data, "content");
-        if (content is string) return (string)content;
+        var content = Field(data, "content");
+        if (content.ValueKind == JsonValueKind.String) return content.GetString();
+        if (content.ValueKind != JsonValueKind.Array) return "";
         var parts = new List<string>();
-        foreach (Fields block in (content as object[] ?? new object[0]).OfType<Fields>())
+        foreach (var block in content.EnumerateArray())
         {
             switch (Str(block, "type"))
             {
@@ -67,12 +68,10 @@ public partial class ClaudeBackup
         return String.Join("\n", parts).Trim();
     }
 
-    static Fields Parse(JavaScriptSerializer json, string line)
+    static JsonDocument Parse(string line)
     {
-        try { return json.DeserializeObject(line) as Fields; }
-        catch (ArgumentException) { return null; }
-        catch (InvalidOperationException) { return null; }
-        catch (FormatException) { return null; }
+        try { return JsonDocument.Parse(line); }
+        catch (JsonException) { return null; }
     }
 
     static readonly Regex Candidate = new Regex(@"""type""\s*:\s*""(user|assistant|ai-title|custom-title|session_meta|response_item|event_msg)""", RegexOptions.Compiled);
@@ -87,7 +86,6 @@ public partial class ClaudeBackup
         string id = SessionId.Match(stem).Value;
         var chat = new Conversation { Id = id == "" ? stem : id, Source = codex ? "Codex" : "Claude Code",
             Project = "", Messages = new List<Message>() };
-        var json = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
         var events = new List<Message>();
         string title = "", custom = "";
         using (var reader = new StreamReader(stream, Encoding.UTF8, true, 65536))
@@ -104,14 +102,15 @@ public partial class ClaudeBackup
                 }
                 else if (!line.Contains(@"""ai-title""") && !line.Contains(@"""custom-title""") &&
                     !TextContent.IsMatch(line)) continue;
-                Fields record = Parse(json, line);
-                if (record == null) { chat.Skipped++; continue; }
+                using var document = Parse(line);
+                if (document == null) { chat.Skipped++; continue; }
+                var record = document.RootElement;
                 string kind = Str(record, "type");
                 string body, role;
                 bool eventMessage = false;
                 if (codex)
                 {
-                    var payload = Field(record, "payload") as Fields;
+                    var payload = Field(record, "payload");
                     string type = Str(payload, "type");
                     if (kind == "session_meta")
                     {
@@ -141,9 +140,10 @@ public partial class ClaudeBackup
                     if (kind == "custom-title") { custom = Str(record, "customTitle"); continue; }
                     if (kind != "assistant" && kind != "user") continue;
                     if (chat.Project == "") chat.Project = Str(record, "cwd");
-                    if (true.Equals(Field(record, "isMeta")) || true.Equals(Field(record, "isCompactSummary"))) continue;
+                    if (Field(record, "isMeta").ValueKind == JsonValueKind.True ||
+                        Field(record, "isCompactSummary").ValueKind == JsonValueKind.True) continue;
                     role = kind;
-                    body = Content(Field(record, "message") as Fields);
+                    body = Content(Field(record, "message"));
                     if (body.StartsWith("<local-command-") || body.StartsWith("<command-name>") ||
                         body.StartsWith("<system-reminder>")) continue;
                 }
@@ -182,13 +182,14 @@ public partial class ClaudeBackup
         var titles = new Dictionary<string,string>(IgnoreCase);
         if (files.Contains(Index))
         {
-            var json = new JavaScriptSerializer();
             using (var reader = new StreamReader(open(Index)))
             {
                 string line;
                 while ((line = reader.ReadLine()) != null)
                 {
-                    var record = Parse(json, line);
+                    using var document = Parse(line);
+                    if (document == null) continue;
+                    var record = document.RootElement;
                     if (Str(record, "thread_name") != "") titles[Str(record, "id")] = Str(record, "thread_name");
                 }
             }

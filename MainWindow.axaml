@@ -1,0 +1,162 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ChatDesk.MainWindow" Title="ChatDesk 2.0 · 对话档案"
+        Width="1180" Height="790" MinWidth="910" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="#F4F7F8" Foreground="#18313C">
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="#EDF2F4"/>
+      <Setter Property="Foreground" Value="#29414D"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#007D71"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.small">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="#DCF2ED"/>
+      <Setter Property="Foreground" Value="#00695F"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBlock.secondary">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#586F7C"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="9"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#DDF2EE"/>
+      <Setter Property="CornerRadius" Value="9"/>
+    </Style>
+    <Style Selector="Border.message">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#DFE7EA"/>
+    </Style>
+    <Style Selector="Border.message.mine">
+      <Setter Property="Background" Value="#E2F4F0"/>
+      <Setter Property="BorderBrush" Value="#CBE8E2"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.message">
+      <Setter Property="BorderBrush" Value="#00877A"/>
+    </Style>
+    <Style Selector="TextBlock.provider">
+      <Setter Property="Foreground" Value="#007568"/>
+    </Style>
+    <Style Selector="TextBlock.claude">
+      <Setter Property="Foreground" Value="#AE572F"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" Background="#F4F7F8">
+    <Border Background="White" BorderBrush="#DFE7EA" BorderThickness="0,0,0,1" Padding="22,15">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Width="40" Height="40" CornerRadius="11" Background="#007D71" Margin="0,0,12,0">
+          <Path Stroke="White" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Data="M1 1 H21 V16 H10 L5 20 V16 H1 Z M6 6 H16 M6 11 H13"/>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,10,0">
+          <TextBlock Text="对话档案   ChatDesk" FontSize="18" FontWeight="SemiBold"/>
+          <TextBlock Name="Location" Classes="secondary" Text="本机记录  ·  仅在本地读取"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Name="Actions" VerticalAlignment="Center">
+          <Button Content="本机记录" Click="ShowLocal"/>
+          <Button Content="打开备份" Click="OpenBackup"/>
+          <Button Name="RestoreButton" Content="恢复此包" IsEnabled="False" Click="Recover"/>
+          <Button Classes="primary" Content="新建备份" Click="CreateBackup"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="338" MinWidth="315" MaxWidth="530"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="*" MinWidth="460"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="White" BorderBrush="#DFE7EA" BorderThickness="0,0,1,0" Padding="14,16,10,5">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <TextBox Name="Search" Watermark="搜索标题、项目、会话 ID 或正文" CornerRadius="8" FontSize="13"
+                   Background="#F4F7F8" BorderBrush="#DFE7EA" Padding="10,8" Margin="0,0,5,0">
+            <TextBox.InnerRightContent>
+              <Button Classes="small" Content="×" Click="ClearSearch" ToolTip.Tip="清空搜索"/>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="2" Margin="0,10">
+            <Button Name="AllTab" Classes="small active" Content="全部" Click="SelectSource"/>
+            <Button Name="CodexTab" Classes="small" Content="Codex" Click="SelectSource"/>
+            <Button Name="ClaudeTab" Classes="small" Content="Claude Code" Click="SelectSource"/>
+          </StackPanel>
+          <ListBox Name="Chats" Grid.Row="2">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Spacing="5" Margin="12,11" ToolTip.Tip="{Binding Title}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="provider" Text="{Binding Source}" FontSize="12" FontWeight="SemiBold"
+                               Classes.claude="{Binding IsClaude}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Date}" Classes="secondary"/>
+                  </Grid>
+                  <TextBlock Text="{Binding Title}" Foreground="#19333D" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Project}" Classes="secondary"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <GridSplitter Grid.Column="1" Width="5" Background="Transparent" ResizeDirection="Columns"/>
+      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*" Margin="20,18,18,8">
+        <TextBlock Name="Heading" FontWeight="SemiBold" FontSize="19" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Name="Details" Grid.Row="1" Classes="secondary" Margin="0,7,0,10"/>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+          <TextBlock Name="Count" Foreground="#006D63" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button Name="Previous" Content="上一条" Padding="10,6" Click="PreviousHit"/>
+            <Button Name="Next" Content="下一条" Padding="10,6" Click="NextHit"/>
+            <Button Name="Last" Content="到末尾" Padding="10,6" Click="LastMessage"/>
+            <Button Name="Copy" Content="复制对话" Padding="10,6" Click="CopyConversation"/>
+          </StackPanel>
+        </Grid>
+        <ListBox Name="Messages" Grid.Row="3">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="message" Classes.mine="{Binding Mine}" BorderThickness="1" CornerRadius="10"
+                      Margin="1,5,10,6" Padding="17,14">
+                <StackPanel Spacing="9">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Author}" Foreground="#056C63" FontSize="13" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Time}" Classes="secondary"/>
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" LineHeight="25" FontSize="15"
+                                       Foreground="#203441" SelectionBrush="#A6E3D8"/>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Background="White" BorderBrush="#DFE7EA" BorderThickness="0,1,0,0" Padding="20,9">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <ProgressBar Name="Progress" Width="74" Height="5" IsVisible="False" Margin="0,0,12,0" Foreground="#007F74"/>
+        <TextBlock Name="Status" Grid.Column="1" Classes="secondary"/>
+        <TextBlock Name="Shortcuts" Grid.Column="2" Classes="secondary" Text="Ctrl + F  搜索       F3  下一条       F5  刷新"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -2,24 +2,29 @@
 
 **简体中文** · [English](README.en.md)
 
-在 Windows 上集中搜索、阅读和备份 **Codex** 与 **Claude Code** 的本地对话。换电脑后，只带上 `ChatDesk.exe` 和备份 ZIP 就能查阅旧记录，无需先恢复，也无需登录原客户端。
+集中搜索、阅读和备份 **Codex** 与 **Claude Code** 的本地对话。换电脑后，只需目标系统对应的 ChatDesk 和备份 ZIP 就能查阅旧记录，无需先恢复或登录原客户端。
+
+**v2.0.0 开发版**使用 .NET 10 和 Avalonia，目标平台为 Windows x64、Linux x64、macOS Apple 芯片和 Intel。Windows 版已进行本机测试，Linux 和 macOS 版尚待实机验证。已发布的 v1.0.0 仍仅支持 Windows。
 
 ![ChatDesk 主界面：左侧按来源筛选会话，右侧阅读消息](docs/preview.png)
 
-*界面使用模拟数据。应用界面为简体中文，文档提供中英文两版。*
+*图为 v1 界面，使用模拟数据。v2 延续简体中文界面，文档提供中英文两版。*
 
 ## 快速开始
 
-**运行环境：** Windows 10/11 x64、.NET Framework 4.8、Windows PowerShell。应用使用 C# 和 WPF，不依赖 Python、Node.js 或在线服务。
+**从源码运行：** 安装支持 .NET 10 的 SDK，在项目根目录执行。首次构建需还原 NuGet 依赖。使用时无需在线服务。
 
-下载并解压仓库源码，在项目根目录打开 Windows PowerShell：
-
-```powershell
-.\build.ps1
-.\ChatDesk.exe
+```sh
+dotnet run --project ChatDesk.csproj -c Release
 ```
 
-构建脚本使用 Windows 自带的 .NET Framework C# 编译器，将界面嵌入可执行文件。请将程序放在可写目录中，避免放入客户端的数据目录。
+**构建独立程序：** 将命令中的两处 `win-x64` 换成目标标识：`win-x64`、`linux-x64`、`osx-arm64` 或 `osx-x64`。输出包含 .NET 运行时，不需要另装 SDK。
+
+```sh
+dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
+```
+
+Windows 运行 `ChatDesk.exe`。Linux 和 macOS 在输出目录执行 `chmod +x ChatDesk` 和 `./ChatDesk`。Linux 需要桌面环境、图形依赖及中文字体。macOS 输出为命令行启动的可执行文件，不是已公证的应用包。
 
 - **查找本机对话**：启动后自动读取两个来源。选择「全部」「Codex」或「Claude Code」，输入标题、项目路径、会话 ID 或消息关键词。
 - **查看旧备份**：点击「打开备份」，选择 ChatDesk 或旧版 ClaudeBackup 生成的 ZIP。校验通过后直接预览，不向客户端目录写入文件。
@@ -27,7 +32,7 @@
 
 | 快捷键 | 操作 |
 | --- | --- |
-| `Ctrl+F` | 聚焦搜索框 |
+| `Ctrl+F`（macOS：`⌘+F`） | 聚焦搜索框 |
 | `F3` / `Shift+F3` | 在当前会话的命中消息间前进 / 后退 |
 | `F5` | 重新读取本机记录或当前 ZIP |
 
@@ -35,7 +40,7 @@
 
 ## 创建备份
 
-暂停正在写入的对话，点击「新建备份」，选择范围后点击「开始备份」。每次在可执行文件旁的 `backups\` 目录生成一个带时间戳的 ZIP，并逐文件校验 SHA-256。
+暂停正在写入的对话，点击「新建备份」，选择范围和保存目录，再点击「开始备份」。v2 默认保存到当前用户主目录下的 `ChatDesk/backups`，逐文件校验 SHA-256。v1 程序旁的旧 ZIP 不会自动移动，请用「打开备份」直接选择。
 
 | 范围 | 文件名 | 包含的来源 |
 | --- | --- | --- |
@@ -54,7 +59,7 @@
 
 1. 在目标电脑退出相关客户端和编辑器会话，先备份已有记录。
 2. 打开来自可信设备的 ZIP，核对内容，点击「恢复此包」。恢复处理**整个包**；只迁移一端时，请使用对应的单独备份。
-3. 如果 Claude Code 项目换了位置，选中单个项目并输入新路径，或输入新旧父目录批量映射。例如将 `D:\Projects` 映射到 `E:\Code`。路径未变可直接继续。
+3. 如果 Claude Code 项目换了位置，选中单个项目并输入新路径，或输入新旧父目录批量映射。例如将 `D:\Projects` 映射到 `/Users/demo/Code`。原目录可用 Windows 或 Unix 格式，新目录须为本机绝对路径。核对映射结果后继续。
 4. 核对目标目录和冲突数量，确认写入。完成后点击「本机记录」检查，确认无误前保留原始备份。
 
 **合并规则：** 缺失文件会新增，内容相同则跳过，同名不同内容的会话保留本机版本。输入历史按整行去重追加；Codex 索引保留本机已有会话 ID 的标题。恢复中断不会撤销已写入的文件，可排除问题后重试。
@@ -65,8 +70,8 @@
 
 | 来源 | 默认目录 | 目录覆盖变量 | 备份内容 |
 | --- | --- | --- | --- |
-| Codex | `%USERPROFILE%\.codex` | `CODEX_HOME` | `sessions` 和 `archived_sessions` 下的 rollout JSONL、`history.jsonl`、`session_index.jsonl` |
-| Claude Code | `%USERPROFILE%\.claude` | `CLAUDE_CONFIG_DIR` | 项目会话、Markdown 记忆、会话关联的子代理记录、工具输出与图片、输入历史和粘贴缓存文本 |
+| Codex | `~/.codex` | `CODEX_HOME` | `sessions` 和 `archived_sessions` 下的 rollout JSONL、`history.jsonl`、`session_index.jsonl` |
+| Claude Code | `~/.claude` | `CLAUDE_CONFIG_DIR` | 项目会话、Markdown 记忆、会话关联的子代理记录、工具输出与图片、输入历史和粘贴缓存文本 |
 
 不打包客户端登录配置、API 密钥配置文件、SQLite 数据库或项目源码目录。若找不到记录，请检查环境变量是否指向实际数据目录，重启程序后重新读取。
 
@@ -74,11 +79,11 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [ChatDesk.xaml](ChatDesk.xaml) · [ChatDesk.cs](ChatDesk.cs) | 桌面界面、搜索交互、备份与恢复对话框 |
+| [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | 桌面界面、搜索交互、备份与恢复对话框 |
 | [Conversations.cs](Conversations.cs) | 读取本机会话与 ZIP，解析两种消息格式 |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | 文件筛选、归档、校验与恢复 |
-| [build.ps1](build.ps1) | 构建 Windows x64 可执行文件 |
+| [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK 项目和跨平台应用入口 |
 
-反馈解析或恢复问题时，请附上 Windows 版本、客户端版本、复现步骤和脱敏后的最小示例，不要上传真实对话或整个 ZIP。
+反馈解析或恢复问题时，请附上操作系统和架构、客户端版本、复现步骤和脱敏后的最小示例，不要上传真实对话或整个 ZIP。
 
 ChatDesk 是独立开发的工具，非 OpenAI 或 Anthropic 官方产品。

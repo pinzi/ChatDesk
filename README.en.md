@@ -2,24 +2,29 @@
 
 [简体中文](README.md) · **English**
 
-Search, read, and back up local **Codex** and **Claude Code** conversations on Windows. To read old chats on another PC, bring `ChatDesk.exe` and a backup ZIP. No restore or client sign-in is required.
+Search, read, and back up local **Codex** and **Claude Code** conversations. To read old chats elsewhere, bring the ChatDesk build for that system and a backup ZIP. No restore or client sign-in is required.
+
+**v2.0.0 is in development.** The .NET 10 and Avalonia desktop app targets Windows x64, Linux x64, and macOS on Apple silicon and Intel. Windows has been tested locally. Linux and macOS builds still need native runtime testing. The published v1.0.0 release remains Windows-only.
 
 ![ChatDesk showing a conversation list filtered by source and a message reader](docs/preview.png)
 
-*The screenshot uses fictional conversations. The desktop interface is in Simplified Chinese. This guide includes the Chinese button labels.*
+*The screenshot shows v1 with fictional conversations. The v2 interface remains in Simplified Chinese. This guide includes the Chinese button labels.*
 
 ## Quick start
 
-**Requirements:** Windows 10/11 x64, .NET Framework 4.8, and Windows PowerShell. ChatDesk is a C# and WPF application. It does not require Python, Node.js, or an online service.
+**Run from source:** Install an SDK that supports .NET 10. Run this command from the project root. The first build restores NuGet packages. The app runs offline.
 
-Download and extract the repository, then run these commands in Windows PowerShell from the project root:
-
-```powershell
-.\build.ps1
-.\ChatDesk.exe
+```sh
+dotnet run --project ChatDesk.csproj -c Release
 ```
 
-The build script uses the .NET Framework C# compiler included with Windows and embeds the interface in the executable. Keep the executable in a writable folder outside the clients’ data directories.
+**Publish a self-contained executable:** Set both occurrences of `win-x64` to the desired runtime identifier: `win-x64`, `linux-x64`, `osx-arm64`, or `osx-x64`. The output includes the .NET runtime.
+
+```sh
+dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o artifacts/win-x64
+```
+
+On Windows, launch `ChatDesk.exe`. On Linux and macOS, run `chmod +x ChatDesk` then `./ChatDesk` from the output directory. Linux requires a graphical desktop, native graphics dependencies and a font with Chinese glyphs. The macOS output is a standalone executable, not a notarized app bundle.
 
 - **Search local conversations:** ChatDesk reads both sources at startup. Choose All (全部), Codex, or Claude Code. Search by title, project path, session ID, or message text.
 - **Read a backup:** Select Open backup (打开备份) and choose a ZIP created by ChatDesk or the legacy ClaudeBackup tool. After verification, ChatDesk reads the archive directly without writing to the clients’ directories.
@@ -27,7 +32,7 @@ The build script uses the .NET Framework C# compiler included with Windows and e
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+F` | Focus the search box |
+| `Ctrl+F` (`⌘+F` on macOS) | Focus the search box |
 | `F3` / `Shift+F3` | Go to the next / previous matching message in the current conversation |
 | `F5` | Reload local records or the open ZIP |
 
@@ -35,7 +40,7 @@ The reader focuses on user and assistant text. It filters out events such as too
 
 ## Create a backup
 
-Pause active conversations to avoid changes during backup. Select New backup (新建备份), choose a scope, and select Start backup (开始备份). Each run creates one timestamped ZIP in the `backups\` folder beside the executable and verifies each file with SHA-256.
+Pause active conversations to avoid changes during backup. Select New backup (新建备份), choose a scope and destination, then select Start backup (开始备份). The default location is `~/ChatDesk/backups`. Each ZIP is verified file by file with SHA-256. Older ZIPs beside the v1 executable are not moved; use Open backup to read them.
 
 | Scope | Filename | Sources |
 | --- | --- | --- |
@@ -54,7 +59,7 @@ Open a ZIP to read it. To write records back into client directories:
 
 1. Close the relevant clients and editor sessions on the destination PC. Back up its existing records first.
 2. Open a trusted ZIP, review its contents, and select Restore archive (恢复此包). Restoration applies to the **entire archive**. Use a single-source backup to migrate only one client.
-3. For relocated Claude Code projects, select a project and enter its new path, or map an old parent directory to a new one, such as `D:\Projects` to `E:\Code`. Skip mapping if paths are unchanged.
+3. For relocated Claude Code projects, select one project or map a parent directory, such as `D:\Projects` to `/Users/demo/Code`. The old path can use Windows or Unix syntax. Use a native absolute path for the new location and review the mapping before proceeding.
 4. Review destination paths and conflict counts before confirming. Select Local records (本机记录) to check the result. Keep the original backup until you have verified the migration.
 
 **Merge behavior:** Missing files are added. Identical files are skipped. If a session file has the same name but different contents, the local copy wins. Input history is appended with exact-line deduplication. Existing Codex session IDs keep their local titles. An interrupted restore does not roll back completed writes; fix the problem and retry.
@@ -65,8 +70,8 @@ Open a ZIP to read it. To write records back into client directories:
 
 | Source | Default directory | Override | Included data |
 | --- | --- | --- | --- |
-| Codex | `%USERPROFILE%\.codex` | `CODEX_HOME` | Rollout JSONL files in `sessions` and `archived_sessions`, `history.jsonl`, and `session_index.jsonl` |
-| Claude Code | `%USERPROFILE%\.claude` | `CLAUDE_CONFIG_DIR` | Project sessions, Markdown memory, associated subagent records, tool results, images, input history, and text from the paste cache |
+| Codex | `~/.codex` | `CODEX_HOME` | Rollout JSONL files in `sessions` and `archived_sessions`, `history.jsonl`, and `session_index.jsonl` |
+| Claude Code | `~/.claude` | `CLAUDE_CONFIG_DIR` | Project sessions, Markdown memory, associated subagent records, tool results, images, input history, and text from the paste cache |
 
 Client login files, API key configuration files, SQLite databases, and project source directories are excluded. If conversations are missing, check the directory overrides and restart ChatDesk.
 
@@ -74,11 +79,11 @@ Client login files, API key configuration files, SQLite databases, and project s
 
 | File | Responsibility |
 | --- | --- |
-| [ChatDesk.xaml](ChatDesk.xaml) · [ChatDesk.cs](ChatDesk.cs) | Desktop UI, search controls, backup and restore dialogs |
+| [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | Desktop UI, search controls, backup and restore dialogs |
 | [Conversations.cs](Conversations.cs) | Local and ZIP readers, conversation parsers |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | File selection, archiving, verification, and restore |
-| [build.ps1](build.ps1) | Windows x64 build script |
+| [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK project and cross-platform entry point |
 
-When reporting a parsing or restore issue, include your Windows and client versions, reproduction steps, and a minimal redacted example. Do not attach real conversations or full backup archives.
+When reporting a parsing or restore issue, include your OS, CPU architecture, client versions, reproduction steps, and a minimal redacted example. Do not attach real conversations or full backup archives.
 
 ChatDesk is an independent project and is not an official OpenAI or Anthropic product.

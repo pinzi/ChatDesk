@@ -9,10 +9,12 @@ using System.Text.RegularExpressions;
 
 public partial class ClaudeBackup
 {
-    static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    static readonly string Codex = Path.GetFullPath(Environment.GetEnvironmentVariable("CODEX_HOME") ?? Path.Combine(Home, ".codex"));
-    static readonly string Root = Path.GetFullPath(Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") ?? Path.Combine(Home, ".claude"));
-    static readonly string Output = Path.Combine(Path.GetDirectoryName(typeof(ClaudeBackup).Assembly.Location) ?? AppDomain.CurrentDomain.BaseDirectory, "backups");
+    internal static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    internal static readonly string Codex = ClientPath("CODEX_HOME", ".codex");
+    internal static readonly string Root = ClientPath("CLAUDE_CONFIG_DIR", ".claude");
+    internal static readonly string Output = Path.Combine(Home, "ChatDesk", "backups");
+    internal static readonly StringComparer PathComparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+    static readonly char[] InvalidName = "<>:\"\\|?*".ToCharArray();
     static readonly Encoding Utf8 = new UTF8Encoding(false, true);
     static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
     const string Manifest = "ClaudeBackup-v1.txt";
@@ -26,52 +28,12 @@ public partial class ClaudeBackup
         return name == History || name == "codex/history.jsonl" || name == Index;
     }
 
-    static string Ask(string prompt)
+    static string ClientPath(string variable, string fallback)
     {
-        Console.Write(prompt);
-        return (Console.ReadLine() ?? "").Trim().Trim('"');
-    }
-
-    static int Main(string[] args)
-    {
-        bool menu = args.Length == 0;
-        try
-        {
-            Console.WriteLine("Claude Code  |  本地会话迁移工具\n数据目录：{0}", Root);
-            Console.WriteLine("请先退出 Claude Code。ZIP 未加密，请只在可信设备间传输。\n");
-            string action = menu ? Ask("1  备份    2  恢复    3  校验    回车退出\n请选择：") : args[0];
-            if (menu && action == "") return 0;
-            if (action == "1" || action == "backup") Backup();
-            else if (new[] { "2", "3", "restore", "verify" }.Contains(action))
-            {
-                string path = args.Length > 1 ? args[1] : Choose();
-                if (path != null) ReadArchive(path, action == "2" || action == "restore");
-            }
-            else throw new ArgumentException("参数：backup | verify ZIP路径 | restore ZIP路径");
-            return 0;
-        }
-        catch (Exception error)
-        {
-            Console.Error.WriteLine("操作未完成：{0}", error.Message);
-            return 1;
-        }
-        finally
-        {
-            if (menu) Ask("\n按回车关闭。");
-        }
-    }
-
-    static string Choose()
-    {
-        string[] files = Directory.Exists(Output) ? Directory.GetFiles(Output, "Claude-*.zip").OrderByDescending(path => path).ToArray() : new string[0];
-        for (int index = 0; index < files.Length; index++)
-            Console.WriteLine("{0}  {1}", index + 1, Path.GetFileName(files[index]));
-        string input = Ask("输入备份编号，或拖入本工具生成的 ZIP 文件（回车取消）：");
-        if (input == "") return null;
-        int number;
-        if (!int.TryParse(input, out number)) return input;
-        if (number < 1 || number > files.Length) throw new ArgumentException("编号无效");
-        return files[number - 1];
+        var configured = Environment.GetEnvironmentVariable(variable);
+        if (string.IsNullOrWhiteSpace(configured)) return Path.Combine(Home, fallback);
+        if (configured.StartsWith("~/", StringComparison.Ordinal)) configured = Path.Combine(Home, configured.Substring(2));
+        return Path.GetFullPath(configured);
     }
 
     static bool Allowed(string name)
@@ -80,7 +42,7 @@ public partial class ClaudeBackup
         foreach (string part in parts)
         {
             if (part.Length == 0 || part.EndsWith(".") || part.EndsWith(" ") ||
-                part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                part.IndexOfAny(InvalidName) >= 0 || part.Any(char.IsControl) ||
                 Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\.|$)", RegexOptions.IgnoreCase))
                 return false;
         }
@@ -152,7 +114,7 @@ public partial class ClaudeBackup
         }
     }
 
-    static string Key(string path)
+    internal static string Key(string path)
     {
         return Regex.Replace(path, "[^A-Za-z0-9]", "-");
     }
@@ -174,20 +136,27 @@ public partial class ClaudeBackup
         }
     }
 
-    public static string Backup(bool claude = true, bool codex = false)
+    public static string Backup(bool claude = true, bool codex = false, string directory = null)
     {
+        string outputDirectory = Path.GetFullPath(directory ?? Output);
+        foreach (var source in new[] { Root, Codex })
+        {
+            var relative = Path.GetRelativePath(source, outputDirectory);
+            if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar))
+                throw new IOException("请将备份放在客户端数据目录之外。");
+        }
         var files = Sources(claude, codex).ToList();
         if (files.Count == 0) throw new IOException("没有找到可备份的记录。");
-        CheckLink(Output);
-        Directory.CreateDirectory(Output);
+        CheckLink(outputDirectory);
+        Directory.CreateDirectory(outputDirectory);
         string prefix = claude && codex ? "ChatDesk-" : codex ? "Codex-" : "Claude-";
-        string path = Path.Combine(Output, prefix + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".zip");
+        string path = Path.Combine(outputDirectory, prefix + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".zip");
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".partial";
         var lines = new List<string> { Key(Home) };
         Console.WriteLine("正在压缩 {0} 个文件…", files.Count);
         try
         {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
+            using (var stream = CreatePrivateFile(temp))
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
             {
                 foreach (string name in files)
@@ -227,7 +196,7 @@ public partial class ClaudeBackup
         {
             var manifest = zip.GetEntry(Combined) ?? zip.GetEntry(Manifest);
             if (manifest == null || manifest.Length > 32 * 1024 * 1024) throw new InvalidDataException("备份清单缺失或过大。");
-            var hashes = new Dictionary<string, string>(IgnoreCase);
+            var hashes = new Dictionary<string, string>(PathComparer);
             string home;
             using (var reader = new StreamReader(manifest.Open(), Utf8))
             {
@@ -256,7 +225,7 @@ public partial class ClaudeBackup
             }
             if (unseen.Count != 0) throw new InvalidDataException("归档不完整。");
             var projects = hashes.Keys.Where(name => name.StartsWith("projects/")).Select(name => name.Split('/')[1])
-                .Distinct(IgnoreCase).OrderBy(key => key).ToList();
+                .Distinct(PathComparer).OrderBy(key => key).ToList();
             int sessions = hashes.Keys.Count(name => Regex.IsMatch(name, @"^projects/[^/]+/[a-fA-F0-9-]{36}\.jsonl$"));
             Console.WriteLine("校验通过：Claude Code {0} 个，Codex {1} 个，共 {2} 个文件。", sessions, hashes.Keys.Count(Rollout.IsMatch), hashes.Count);
             if (browse != null) browse(zip, hashes.Keys.ToArray());
@@ -264,52 +233,42 @@ public partial class ClaudeBackup
         }
     }
 
-    static Dictionary<string, string> MapProjects(List<string> projects, string home)
+    internal static bool Under(string key, string prefix)
     {
-        var map = projects.ToDictionary(key => key, key => key, IgnoreCase);
-        if (!IgnoreCase.Equals(home, Key(Home)) && projects.Any(key => Under(key, home)) &&
-            IgnoreCase.Equals(Ask("用户目录不同，迁移其下项目到 " + Home + "？输入 Y 确认："), "Y"))
-            foreach (string key in projects.Where(key => Under(key, home))) map[key] = Key(Home) + key.Substring(home.Length);
-        while (true)
-        {
-            for (int index = 0; index < projects.Count; index++)
-            {
-                string key = projects[index];
-                Console.WriteLine("{0,3}  {1}{2}", index + 1, key, map[key] == key ? "" : "  ->  " + map[key]);
-            }
-            string from = Ask("更改位置：输入项目编号，或原父目录（如 D:\\WorkSpace）。回车完成：");
-            if (from == "") break;
-            int number;
-            bool single = int.TryParse(from, out number);
-            string prefix = single ? "" : PathKey(from);
-            var selected = single ? projects.Skip(Math.Max(0, number - 1)).Take(number > 0 ? 1 : 0).ToList()
-                                  : projects.Where(key => Under(key, prefix)).ToList();
-            if (selected.Count == 0) { Console.WriteLine("没有匹配的项目。"); continue; }
-            string target = PathKey(Ask("输入对应的新绝对路径："));
-            foreach (string key in selected) map[key] = single ? target : target + key.Substring(prefix.Length);
-        }
-        if (map.Values.Distinct(IgnoreCase).Count() != map.Count) throw new IOException("多个项目映射到同一目录，请重新选择。");
-        if (map.Any(pair => pair.Value != pair.Key && pair.Value.Length > 200))
-            throw new IOException("新路径过长，请改用较短的项目路径。");
-        return map;
+        var comparison = Regex.IsMatch(prefix, @"^[a-zA-Z]-") ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return key.Equals(prefix, comparison) || key.StartsWith(prefix + "-", comparison);
     }
 
-    static bool Under(string key, string prefix)
+    internal static string PathKey(string path, bool source = false)
     {
-        return IgnoreCase.Equals(key, prefix) || key.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase);
+        path = path.Trim().Trim('"');
+        bool windows = Regex.IsMatch(path, @"^[a-zA-Z]:[\\/]");
+        bool unix = path.StartsWith("/", StringComparison.Ordinal);
+        if ((!windows && !unix) || (!source && windows != OperatingSystem.IsWindows()))
+            throw new ArgumentException("请输入绝对路径，新路径应符合本机格式。");
+        if (!source) path = Path.GetFullPath(path);
+        var trimmed = path.TrimEnd('/', '\\');
+        if (trimmed.Length == 0) throw new ArgumentException("请选择具体的项目或父目录。");
+        return Key(trimmed);
     }
 
-    static string PathKey(string path)
+    static FileStream CreatePrivateFile(string path)
     {
-        if (!Regex.IsMatch(path, @"^[A-Za-z]:[\\/]")) throw new ArgumentException("请使用含盘符的绝对路径。");
-        return Key(Path.GetFullPath(path).TrimEnd('\\'));
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        return new FileStream(path, options);
     }
 
     static void Restore(ZipArchive zip, Dictionary<string, string> hashes, List<string> projects, string home,
         Func<List<string>, string, Dictionary<string, string>> mapping, Func<string, bool> confirm, Action<string> report)
     {
-        var map = mapping == null ? MapProjects(projects, home) : mapping(projects, home);
+        ArgumentNullException.ThrowIfNull(mapping);
+        ArgumentNullException.ThrowIfNull(confirm);
+        var map = mapping(projects, home);
         if (map == null) { report("已取消，未写入。"); return; }
+        if (map.Values.Distinct(PathComparer).Count() != projects.Count ||
+            map.Any(pair => pair.Value.IndexOf('/') >= 0 || (pair.Key != pair.Value && pair.Value.Length > 200)))
+            throw new IOException("项目映射重复或路径无效，请重新选择。");
         var pending = new Dictionary<string, string>();
         int same = 0, conflicts = 0, appended = 0;
         foreach (string name in hashes.Keys.OrderBy(Journal))
@@ -333,7 +292,7 @@ public partial class ClaudeBackup
         if (pending.Keys.Any(name => name.StartsWith("codex/"))) preview += "\nCodex：" + Codex;
         if (pending.Keys.Any(name => !name.StartsWith("codex/"))) preview += "\nClaude Code：" + Root;
         preview += "\n\n已有文件不覆盖，历史和索引仅追加缺少的记录。请先退出对应客户端。";
-        if (confirm == null ? !IgnoreCase.Equals(Ask(preview + "\n信任此备份并恢复？输入 Y 确认："), "Y") : !confirm(preview))
+        if (!confirm(preview))
         {
             report("已取消，未写入。");
             return;
@@ -353,7 +312,7 @@ public partial class ClaudeBackup
                 string temp = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".tmp");
                 try
                 {
-                    using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
+                    using (var file = CreatePrivateFile(temp))
                         if (Digest(input, file) != hashes[pair.Key]) throw new IOException("写入校验失败：" + pair.Key);
                     File.Move(temp, path);
                     created++;
