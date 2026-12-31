@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ChatDesk"
         x:Class="ChatDesk.MainWindow" Title="AI对话档案"
         Width="1180" Height="790" MinWidth="910" MinHeight="560"
         WindowStartupLocation="CenterScreen" Background="#F4F7F8" Foreground="#18313C">
@@ -49,10 +50,19 @@
     <Style Selector="Border.message">
       <Setter Property="Background" Value="White"/>
       <Setter Property="BorderBrush" Value="#DFE7EA"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="Margin" Value="1,5,62,6"/>
+      <Setter Property="CornerRadius" Value="3,12,12,12"/>
     </Style>
     <Style Selector="Border.message.mine">
       <Setter Property="Background" Value="#E2F4F0"/>
       <Setter Property="BorderBrush" Value="#CBE8E2"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Margin" Value="54,5,10,6"/>
+      <Setter Property="CornerRadius" Value="12,3,12,12"/>
+    </Style>
+    <Style Selector="ListBox#Messages ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="ListBoxItem:selected Border.message">
       <Setter Property="BorderBrush" Value="#00877A"/>
@@ -142,24 +152,31 @@
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,0,0,9">
           <TextBlock Name="Count" Foreground="#006D63" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-            <Button Name="Previous" Content="上一条" Padding="10,6" Click="PreviousHit"/>
-            <Button Name="Next" Content="下一条" Padding="10,6" Click="NextHit"/>
+            <Button Name="Previous" Content="上一条" Padding="10,6" Click="PreviousHit" ToolTip.ShowOnDisabled="True"/>
+            <Button Name="Next" Content="下一条" Padding="10,6" Click="NextHit" ToolTip.ShowOnDisabled="True"/>
             <Button Name="Last" Content="到末尾" Padding="10,6" Click="LastMessage"/>
-            <Button Name="Copy" Content="复制对话" Padding="10,6" Click="CopyConversation"/>
+            <Button Name="Copy" Content="复制对话" Padding="9,6" Click="CopyConversation"
+                    ToolTip.Tip="复制当前对话的全部可读消息（Markdown）"/>
+            <Button Name="Export" Content="导出" Padding="9,6" Click="ShowExportMenu"
+                    ToolTip.Tip="导出整段对话为 Markdown、PDF、Word 或 HTML"/>
           </StackPanel>
         </Grid>
         <ListBox Name="Messages" Grid.Row="4">
           <ListBox.ItemTemplate>
             <DataTemplate>
-              <Border Classes="message" Classes.mine="{Binding Mine}" BorderThickness="1" CornerRadius="10"
-                      Margin="1,5,10,6" Padding="17,14">
+              <Border Classes="message" Classes.mine="{Binding Mine}" BorderThickness="1" Padding="16,12">
                 <StackPanel Spacing="9">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Author}" Foreground="#056C63" FontSize="13" FontWeight="SemiBold"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Time}" Classes="secondary"/>
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBlock Text="{Binding Author}" Foreground="#056C63" FontSize="13" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Time}" Classes="secondary" Margin="18,0,8,0"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="2" Classes="small" Content="复制" Foreground="#006D63" Padding="5,3"
+                            Click="CopyMessage" ToolTip.Tip="仅复制这条消息的 Markdown 原文"/>
+                    <Button Grid.Column="3" Classes="small" Content="导出" Foreground="#006D63" Padding="5,3"
+                            IsVisible="{Binding !Mine}" Click="ShowExportMenu" ToolTip.Tip="仅导出这条 AI 回复"/>
                   </Grid>
-                  <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" LineHeight="25" FontSize="15"
-                                       Foreground="#203441" SelectionBrush="#A6E3D8"/>
+                  <local:MarkdownMessage Body="{Binding Body}"/>
                 </StackPanel>
               </Border>
             </DataTemplate>

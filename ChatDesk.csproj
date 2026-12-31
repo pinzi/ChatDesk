@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <AssemblyName>ChatDesk</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaVersion>11.3.18</AvaloniaVersion>
@@ -10,5 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="HtmlToOpenXml.dll" Version="3.5.0" />
   </ItemGroup>
 </Project>

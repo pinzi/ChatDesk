@@ -4,19 +4,19 @@
 
 集中搜索、阅读和备份 **Codex** 与 **Claude Code** 的本地对话。换电脑后，只需目标系统对应的 ChatDesk 和备份 ZIP 就能查阅旧记录，无需先恢复或登录原客户端。
 
-## 下载 v2.1.0
+## 下载 v2.2.0
 
-[发布说明](https://github.com/pinzi/ChatDesk/releases/tag/v2.1.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/SHA256SUMS.txt)
+[发布说明](https://github.com/pinzi/ChatDesk/releases/tag/v2.2.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/SHA256SUMS.txt)
 
 选择与操作系统和处理器匹配的文件。四个版本均内置 .NET 运行时，无需另装 SDK。应用界面为简体中文。
 
 | 平台 | 下载 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk.exe) | 双击运行 |
-| Windows x64 · 便携包 | [ChatDesk-2.1.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-win-x64.zip) | 解压后双击 `ChatDesk.exe`，内含中文使用说明 |
-| Linux x64 | [ChatDesk-2.1.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-linux-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
-| macOS · Apple 芯片 | [ChatDesk-2.1.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-arm64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
-| macOS · Intel | [ChatDesk-2.1.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk.exe) | 双击运行 |
+| Windows x64 · 便携包 | [ChatDesk-2.2.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-win-x64.zip) | 解压后双击 `ChatDesk.exe`，内含中文使用说明 |
+| Linux x64 | [ChatDesk-2.2.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-linux-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Apple 芯片 | [ChatDesk-2.2.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-osx-arm64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
+| macOS · Intel | [ChatDesk-2.2.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-osx-x64.tar.gz) | 解压后在终端运行 `./ChatDesk` |
 
 Windows 版已在本机运行测试。Linux 和 macOS 版已交叉编译并核对处理器架构，尚未在对应系统上实机验证。Linux 需要桌面环境、图形依赖和中文字体。Windows 程序未签名，macOS 版本是独立可执行文件，不是已公证的 `.app`。
 
@@ -37,10 +37,18 @@ Windows 版已在本机运行测试。Linux 和 macOS 版已交叉编译并核�
 | 快捷键 | 操作 |
 | --- | --- |
 | `Ctrl+F`（macOS：`⌘+F`） | 聚焦搜索框 |
-| `F3` / `Shift+F3` | 在当前会话的命中消息间前进 / 后退 |
+| `F3` / `Shift+F3` | 下一条 / 上一条；搜索命中正文时在匹配消息间跳转 |
 | `F5` | 重新读取本机记录或当前 ZIP |
 
-阅读器主要展示用户和助手的文字，过滤工具调用等事件，用占位符表示图片。**备份保留原始会话文件**，不只保存阅读器显示的内容。
+**新版阅读器（v2.2.0）**：用户消息在右侧，AI 回复在左侧。「上一条」「下一条」默认逐条循环浏览；搜索命中正文时只在匹配消息间跳转。
+
+- **复制单条**：点击消息气泡右上角的「复制」，只复制该条消息的 Markdown 原文。
+- **整段对话**：顶部「复制对话」将整段 Markdown 写入剪贴板；「导出」保存当前对话全部可读消息，不受搜索结果限制。
+- **单条 AI 回复**：点击对应回复右上角的「导出」。不附带会话标题、提问或其他消息。选择 Markdown 时仅保存该条回复原文。
+- **导出格式**：Markdown（`.md`）、PDF（`.pdf`）、可编辑的 Word 文档（`.docx`）或独立网页（`.html`）。无需安装 Office。PDF 嵌入字体，文件可能较大。
+- 本机记录和 ZIP 预览均可导出。导出文档不是备份，不能用于恢复。分享前请检查敏感内容。
+
+消息直接预览 Markdown 标题、列表、引用、代码和表格。阅读器过滤工具调用等事件，不执行 HTML，不加载外部图片。**备份保留原始会话文件**，不只保存阅读器显示的内容。
 
 ## 创建备份
 
@@ -97,6 +105,8 @@ dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:Pu
 | --- | --- |
 | [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | 桌面界面、搜索交互、备份与恢复对话框 |
 | [Conversations.cs](Conversations.cs) | 读取本机会话与 ZIP，解析两种消息格式 |
+| [MarkdownMessage.cs](MarkdownMessage.cs) | 使用 Markdig 解析消息，以原生控件离线排版 |
+| [ConversationExport.cs](ConversationExport.cs) · [ConversationPdf.cs](ConversationPdf.cs) | 整段对话与单条 AI 回复的多格式导出 |
 | [SessionLauncher.cs](SessionLauncher.cs) | 生成恢复命令，在 Windows 上启动 CMD 续聊 |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | 文件筛选、归档、校验与恢复 |
 | [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK 项目和跨平台应用入口 |

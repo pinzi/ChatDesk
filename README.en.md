@@ -4,19 +4,19 @@
 
 Search, read, and back up local **Codex** and **Claude Code** conversations. To read old chats elsewhere, bring the ChatDesk build for that system and a backup ZIP. No restore or client sign-in is required.
 
-## Download v2.1.0
+## Download v2.2.0
 
-[Release notes](https://github.com/pinzi/ChatDesk/releases/tag/v2.1.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/SHA256SUMS.txt)
+[Release notes](https://github.com/pinzi/ChatDesk/releases/tag/v2.2.0) · [SHA256SUMS.txt](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/SHA256SUMS.txt)
 
 Choose the file for your operating system and processor. All four builds include the .NET runtime. No SDK is required. The desktop UI is in Simplified Chinese; this guide includes the Chinese button labels.
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk.exe) | Double-click the executable |
-| Windows x64 · portable | [ChatDesk-2.1.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-win-x64.zip) | Extract and run `ChatDesk.exe` (includes a Chinese guide) |
-| Linux x64 | [ChatDesk-2.1.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-linux-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
-| macOS · Apple silicon | [ChatDesk-2.1.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-arm64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
-| macOS · Intel | [ChatDesk-2.1.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.1.0/ChatDesk-2.1.0-osx-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| Windows x64 | [ChatDesk.exe](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk.exe) | Double-click the executable |
+| Windows x64 · portable | [ChatDesk-2.2.0-win-x64.zip](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-win-x64.zip) | Extract and run `ChatDesk.exe` (includes a Chinese guide) |
+| Linux x64 | [ChatDesk-2.2.0-linux-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-linux-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Apple silicon | [ChatDesk-2.2.0-osx-arm64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-osx-arm64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
+| macOS · Intel | [ChatDesk-2.2.0-osx-x64.tar.gz](https://github.com/pinzi/ChatDesk/releases/download/v2.2.0/ChatDesk-2.2.0-osx-x64.tar.gz) | Extract and run `./ChatDesk` in a terminal |
 
 The Windows build has been tested locally. The Linux and macOS builds were cross-compiled and checked for the correct CPU architecture, but have not yet been run on those systems. Linux needs a graphical desktop, native graphics dependencies and a font with Chinese glyphs. The Windows executable is unsigned. The macOS downloads contain standalone executables, not notarized `.app` bundles.
 
@@ -37,10 +37,18 @@ The Windows build has been tested locally. The Linux and macOS builds were cross
 | Shortcut | Action |
 | --- | --- |
 | `Ctrl+F` (`⌘+F` on macOS) | Focus the search box |
-| `F3` / `Shift+F3` | Go to the next / previous matching message in the current conversation |
+| `F3` / `Shift+F3` | Next / previous message, restricted to matches when the search finds message text |
 | `F5` | Reload local records or the open ZIP |
 
-The reader focuses on user and assistant text. It filters out events such as tool calls and shows placeholders for images. **Backups preserve the original session files**, not just the text shown in the reader.
+**Updated reader (v2.2.0):** Your messages appear on the right and AI replies on the left. Previous (上一条) and Next (下一条) cycle through messages, or just matches when a search finds message text.
+
+- **Copy one message:** Click 复制 in a message bubble to copy just its original Markdown.
+- **Entire conversation:** Use 复制对话 to copy the Markdown transcript or the top 导出 button to save all readable messages, even during a search.
+- **One AI reply:** Click 导出 in the reply bubble. The export excludes the conversation title, prompts and other messages. Markdown saves only the original reply text.
+- **Formats:** Markdown (`.md`), PDF (`.pdf`), editable Word document (`.docx`) and standalone HTML (`.html`). No Office installation is required. Embedded fonts can make PDFs large.
+- Export from local records or ZIP previews. Exported documents cannot restore sessions. Check for sensitive content before sharing.
+
+Headings, lists, quotes, code and tables render inline. The reader filters out tool calls, does not execute HTML and never loads external images. **Backups preserve the original session files**, not just the text shown in the reader.
 
 ## Create a backup
 
@@ -97,6 +105,8 @@ dotnet publish ChatDesk.csproj -c Release -r win-x64 --self-contained true -p:Pu
 | --- | --- |
 | [MainWindow.axaml](MainWindow.axaml) · [MainWindow.axaml.cs](MainWindow.axaml.cs) · [Dialogs.cs](Dialogs.cs) | Desktop UI, search controls, backup and restore dialogs |
 | [Conversations.cs](Conversations.cs) | Local and ZIP readers, conversation parsers |
+| [MarkdownMessage.cs](MarkdownMessage.cs) | Offline Markdown rendering with Markdig and native controls |
+| [ConversationExport.cs](ConversationExport.cs) · [ConversationPdf.cs](ConversationPdf.cs) | Multi-format exports of a conversation or a single AI reply |
 | [SessionLauncher.cs](SessionLauncher.cs) | Resume command formatting and Windows CMD launch |
 | [ClaudeBackup.cs](ClaudeBackup.cs) | File selection, archiving, verification, and restore |
 | [ChatDesk.csproj](ChatDesk.csproj) · [Program.cs](Program.cs) | SDK project and cross-platform entry point |
