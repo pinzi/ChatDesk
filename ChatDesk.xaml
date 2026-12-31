@@ -1,0 +1,162 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ChatDesk  ·  对话档案"
+ Width="1180" Height="790" MinWidth="940" MinHeight="560" WindowStartupLocation="CenterScreen"
+ FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#182E38" Background="#F4F7F8" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#EDF2F4"/><Setter Property="Foreground" Value="#293F4D"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="35"/>
+   <Setter Property="Padding" Value="15,0"/><Setter Property="Margin" Value="6,0,0,0"/>
+   <Setter Property="FontSize" Value="13"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".78"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".58"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".4"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="GroupName" Value="source"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#576B79"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="RadioButton">
+     <Border Name="tab" Padding="9,7" CornerRadius="6" Background="Transparent">
+      <ContentPresenter HorizontalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="Background" Value="#EFF4F5"/></Trigger>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="tab" Property="Background" Value="#DAF1ED"/><Setter Property="Foreground" Value="#006D64"/><Setter Property="FontWeight" Value="DemiBold"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBox">
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+   <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+   <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ListBoxItem">
+     <Border Name="item" Background="Transparent" CornerRadius="8"><ContentPresenter/></Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="item" Property="Background" Value="#F3F6F8"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#E4F4F1"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="subtle" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#637684"/>
+   <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Background="White" BorderBrush="#DFE7EA" BorderThickness="0,0,0,1" Padding="22,15">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Button Name="Local" Content="本机记录"/><Button Name="Open" Content="打开备份"/>
+     <Button Name="Restore" Content="恢复此包" IsEnabled="False" ToolTip="先打开 ZIP 核对内容，再恢复"/>
+     <Button Name="Backup" Content="新建备份" Background="#007F74" Foreground="White"/>
+    </StackPanel>
+    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#007F74" CornerRadius="10" Margin="0,0,12,0">
+     <Path Stroke="White" StrokeThickness="1.7" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 1,1 H 21 V 16 H 10 L 5,20 V 16 H 1 Z M 6,6 H 16 M 6,11 H 13"/>
+    </Border>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock Text="对话档案   ChatDesk" FontSize="18" FontWeight="DemiBold"/>
+     <TextBlock Name="Location" Style="{StaticResource subtle}" Text="本机记录  ·  仅在本地读取" Margin="0,2,10,0"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#DFE7EA" BorderThickness="0,1,0,0" Padding="20,8">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Right" Style="{StaticResource subtle}" Text="Ctrl + F  搜索       F3  下一条       F5  刷新"/>
+    <ProgressBar DockPanel.Dock="Left" Name="Progress" Width="75" Height="5" Visibility="Collapsed" Margin="0,0,12,0" Foreground="#007F74"/>
+    <TextBlock Name="Status" Style="{StaticResource subtle}"/>
+   </DockPanel>
+  </Border>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="338" MinWidth="312" MaxWidth="540"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*" MinWidth="390"/></Grid.ColumnDefinitions>
+   <Border Background="White" BorderThickness="0,0,1,0" BorderBrush="#DFE7EA">
+    <DockPanel Margin="12,15,8,4">
+     <Border DockPanel.Dock="Top" Background="#F3F6F8" BorderBrush="#DFE7EA" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="4,0,8,10">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Left" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Foreground="#637684" Margin="0,0,8,0"/>
+       <Button DockPanel.Dock="Right" Name="Clear" Content="×" Height="25" Padding="6,0" FontSize="16" Background="Transparent" ToolTip="清空搜索"/>
+       <Grid>
+        <TextBox Name="Search" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" FontSize="13" Padding="0"/>
+        <TextBlock Name="Hint" Text="搜索标题、项目、对话内容" IsHitTestVisible="False" Foreground="#798C99" VerticalAlignment="Center" FontSize="13"/>
+       </Grid>
+      </DockPanel>
+     </Border>
+     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,10">
+      <RadioButton Name="All" Content="全部" IsChecked="True"/><RadioButton Name="Codex" Content="Codex"/>
+      <RadioButton Name="Claude" Content="Claude Code"/>
+     </StackPanel>
+     <ListBox Name="Chats">
+      <ListBox.ItemTemplate><DataTemplate>
+       <StackPanel Margin="12,11,12,12" ToolTip="{Binding Title}">
+        <DockPanel>
+         <TextBlock DockPanel.Dock="Right" Style="{StaticResource subtle}" Text="{Binding Date}"/>
+         <TextBlock Text="{Binding Source}" FontWeight="DemiBold" FontSize="12">
+          <TextBlock.Style><Style TargetType="TextBlock">
+           <Setter Property="Foreground" Value="#05776E"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Source}" Value="Claude Code"><Setter Property="Foreground" Value="#AC532C"/></DataTrigger></Style.Triggers>
+          </Style></TextBlock.Style>
+         </TextBlock>
+        </DockPanel>
+        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Foreground="#18313C" Margin="0,5,0,5" FontWeight="DemiBold"/>
+        <TextBlock Text="{Binding Project}" Style="{StaticResource subtle}"/>
+       </StackPanel>
+      </DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+    </DockPanel>
+   </Border>
+   <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent"/>
+   <DockPanel Grid.Column="2" Margin="22,19,16,10">
+    <StackPanel DockPanel.Dock="Top" Margin="4,0,12,10">
+     <TextBlock Name="Heading" FontSize="19" FontWeight="DemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Name="Details" Style="{StaticResource subtle}" Margin="0,7,0,12"/>
+     <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+       <Button Name="Previous" Height="29" Content="上一条" Padding="10,0"/>
+       <Button Name="Next" Height="29" Content="下一条" Padding="10,0"/>
+       <Button Name="End" Height="29" Content="到末尾" Padding="10,0"/>
+       <Button Name="Copy" Height="29" Content="复制对话" Padding="10,0"/>
+      </StackPanel>
+      <TextBlock Name="Count" VerticalAlignment="Center" Foreground="#08756C" FontSize="13"/>
+     </DockPanel>
+    </StackPanel>
+    <ListBox Name="Messages" ScrollViewer.PanningMode="VerticalOnly">
+     <ListBox.ItemTemplate><DataTemplate>
+      <Border CornerRadius="10" Padding="17,14,17,15" Margin="4,5,12,7" BorderThickness="1">
+       <Border.Style><Style TargetType="Border">
+        <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#E2E9EB"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding Mine}" Value="True"><Setter Property="Background" Value="#E4F4F1"/><Setter Property="BorderBrush" Value="#D1EAE6"/></DataTrigger>
+         <DataTrigger Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter Property="BorderBrush" Value="#008C81"/></DataTrigger>
+        </Style.Triggers>
+       </Style></Border.Style>
+       <StackPanel>
+        <DockPanel Margin="1,0,0,7">
+         <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Style="{StaticResource subtle}"/>
+         <TextBlock Text="{Binding Author}" Foreground="#046C65" FontSize="13" FontWeight="DemiBold"/>
+        </DockPanel>
+        <TextBox Text="{Binding Body,Mode=OneWay}" FontSize="15" Foreground="#203441" TextWrapping="Wrap" TextBlock.LineHeight="25"
+         BorderThickness="0" Background="Transparent" IsReadOnly="True" IsUndoEnabled="False" Padding="0" IsReadOnlyCaretVisible="False"/>
+       </StackPanel>
+      </Border>
+     </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel>
+  </Grid>
+ </DockPanel>
+</Window>

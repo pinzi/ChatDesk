@@ -1,0 +1,17 @@
+/backups/
+*.zip
+*.partial
+*.jsonl
+*.sqlite*
+*.db
+*.exe
+*.pdb
+*.log
+*.tmp
+.env
+.env.*
+.claude/
+.codex/
+.vs/
+bin/
+obj/
